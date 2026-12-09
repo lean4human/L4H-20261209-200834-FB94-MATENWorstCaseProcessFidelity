@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At N = 1 the word basis reduces to the four single-qubit Pauli matrices of Eq. (22).",
+      "clause": "pauli-basis",
+      "conclusion": "Fin N → Fin 4 indexes 4^N basis operators. Their row and column labels in Fin N → Fin 2 give the 2^N qubit dimension.",
+      "definitions": "The labels 0, 1, 2, 3 select I, X, Y, Z. The matrix iXZ has the entries of standard Y. Pauli string entries are products of single-site entries.",
+      "dependencies": "The basis uses Mathlib complex matrices, finite function index types, and products over Fin N.",
+      "hypotheses": "Each local qubit factor has dimension two, and there are four unnormalized Pauli labels at each process coordinate.",
+      "nonvacuity": "The constant zero word exists for each N and labels the all-identity Pauli string on the qubit space.",
+      "quantifiers": "For every natural qubit count N at least one and every Pauli word a, the tensor product runs over every site in Fin N.",
+      "scope_and_credit": "Paper Eqs. (1) and (22) give the process representation and the Pauli factoring convention. The frozen text spells out the word indexing.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 1 the TP identity is two-by-two, while the process matrix tested for positivity is four-by-four.",
+      "clause": "cptp-definition",
+      "conclusion": "The Lean predicate requires both conditions and preserves the order P_b P_a in Eq. (2). The identity acts on qubit words.",
+      "definitions": "CPTP combines positive semidefiniteness of χ and the identity for the sum of χ_ab times P_b P_a.",
+      "dependencies": "matenIsProcessCPTP uses Mathlib positive semidefiniteness, matrix multiplication and matenPauliString.",
+      "hypotheses": "Pauli strings are Hermitian, so the adjoint of the right basis factor from the process representation is P_b.",
+      "nonvacuity": "The identity channel has a rank-one diagonal process matrix supported on the all-identity Pauli word.",
+      "quantifiers": "For each admissible size the double sum ranges over every ordered pair of Pauli words a and b.",
+      "scope_and_credit": "Eqs. (1)–(2) give CP and TP. Hermiticity in the unnormalized Pauli specialization removes the adjoint symbol.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 1 the partial trace retains the entire matrix, and the tensor product has one factor.",
+      "clause": "marginal-product",
+      "conclusion": "The single-site partial trace retains k, and the tensor product of all retained marginals gives χ_MA.",
+      "definitions": "Function.update replaces the kth coordinate of the column word with j. The product multiplies the marginal entries at corresponding row and column labels.",
+      "dependencies": "The definitions use Mathlib finite sums and products and Function.update on the process word type.",
+      "hypotheses": "The same four-dimensional process label type is used at each site and on both sides of the global matrix.",
+      "nonvacuity": "There are four row and column labels for each retained site. Each local label i occurs as y_k in some word.",
+      "quantifiers": "For each retained site k and local row and column i,j, sum over the words y whose kth coordinate is i, then form the product over all sites.",
+      "scope_and_credit": "Definition 1 and Eq. (21) specify the marginal product. Section IV and Eq. (28) use the four-dimensional process factors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 1 the process and approximation coincide. The squared fidelity of this trace-one process with itself is one.",
+      "clause": "squared-fidelity",
+      "conclusion": "The definition returns a real value and fixes the exponent two outside the trace, consistent with Eq. (29).",
+      "definitions": "The positive square root of √ρ σ √ρ is taken before the real trace, and the whole real trace is squared.",
+      "dependencies": "The target uses Mathlib continuous functional calculus for matrix square roots and Mathlib matrix trace.",
+      "hypotheses": "In the target applications the process matrix and the product of its margins are positive semidefinite.",
+      "nonvacuity": "The identity channel supplies a normalized positive process and an admissible pair for fidelity evaluation.",
+      "quantifiers": "The definition applies to the two matrix pairs occurring in the bound and equality, with a common finite decidable index type.",
+      "scope_and_credit": "The paper's Eq. (29) uses the squared convention for the GHZ projector and maximally mixed product.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 1 the lower bound is 1/4 and holds. The separate attainment assertion starts at N = 2.",
+      "clause": "universal-lower-bound",
+      "conclusion": "Lean puts 1/4^N on the left of ≤. The universal inequality and the admissible equality witness together establish the minimum at N at least two.",
+      "definitions": "The compared matrices are χ and the product of its own exact single-site process marginals.",
+      "dependencies": "The inequality uses the frozen CPTP, exact marginal product and squared fidelity definitions.",
+      "hypotheses": "The hypotheses are 1 ≤ N and matenIsProcessCPTP χ, which requires both positivity and the ordered TP identity.",
+      "nonvacuity": "The identity channel lies in the domain at every positive N. The shift process also belongs to the domain at each N at least two.",
+      "quantifiers": "The first conjunct quantifies over all natural N at least one and every complex process matrix χ of the corresponding dimension.",
+      "scope_and_credit": "Section IV asks the worst-case question and Eq. (29) gives the value. TrureTuring proves the universal lower bound.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 2 the shift swaps the two wires. When N is larger, the transpose fixes the intended forward action.",
+      "clause": "cyclic-shift-definition",
+      "conclusion": "The target defines the forward action on basis words, the trace coefficients and the process outer product in the stated order.",
+      "definitions": "The transpose places the one in row x and column y when x = y composed with finRotate N. The outer product conjugates the column label coefficient.",
+      "dependencies": "Mathlib finRotate and matrix transpose specify the shift. Matrix trace and vecMulVec specify its coefficients and outer product.",
+      "hypotheses": "The cyclic construction uses the same unnormalized Pauli strings and coefficient factor 2 to the power minus N.",
+      "nonvacuity": "The rotation permutes the wire labels and acts on each computational word, including the all-zero word.",
+      "quantifiers": "For the sizes in the attainment claim, r_N acts at every wire, U_N acts on each bit word, and ψ_N has a coefficient for every Pauli word.",
+      "scope_and_credit": "The cyclic shift belongs to the fixed TrureTuring result. The paper's Eq. (28) uses a GHZ projector.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 2 the matrix reconstructed by the expansion acts as the two-qubit swap.",
+      "clause": "cyclic-pauli-expansion",
+      "conclusion": "The Pauli sum equals U_N, whose column indexed by y encodes the shift of that basis word.",
+      "definitions": "Each summand is the explicit trace coefficient ψ_N(a) acting on the corresponding Pauli string P_a.",
+      "dependencies": "This is the first conclusion under the attainment binder in frozen Target.lean and the fixed upstream claim.",
+      "hypotheses": "The expansion uses the shared size assumption 2 ≤ N and the fixed coefficient and permutation definitions.",
+      "nonvacuity": "There are 4^N summands, and they reconstruct an explicit nonzero permutation matrix.",
+      "quantifiers": "For every natural N at least two, the expansion sums over all a in Fin N → Fin 4.",
+      "scope_and_credit": "The expansion is an obligation of TrureTuring's attaining family for the numerical question from Section IV.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 2 the witness is the process of the swap and must satisfy the same CPTP condition.",
+      "clause": "cyclic-process-cptp",
+      "conclusion": "matenIsProcessCPTP here asserts the same positive semidefinite and ordered trace-preservation conditions as in the universal bound.",
+      "definitions": "The tested matrix is matenShiftProcess N, the Pauli coefficient column times its conjugate transpose.",
+      "dependencies": "The obligation applies the frozen CPTP predicate to the frozen outer-product definition. The fixed result includes this assertion.",
+      "hypotheses": "The shared size bound is the only added hypothesis. Positivity and trace preservation are conclusions about the explicit matrix.",
+      "nonvacuity": "The Pauli expansion identifies the process with a unitary permutation, giving an admissible channel for every required N.",
+      "quantifiers": "The second conjunct requires the explicit process matrix to be CPTP for each natural N at least two.",
+      "scope_and_credit": "TrureTuring supplies cyclic admissibility. The paper's particular GHZ projector satisfies TP only for N ≡ 2 modulo 4, as qualified in the archive.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 2 both site marginals must equal I_4/4, so that size falls inside the quantifier.",
+      "clause": "cyclic-process-marginals",
+      "conclusion": "Each retained four-dimensional process marginal equals the maximally mixed matrix entry by entry.",
+      "definitions": "The single-site process partial trace is compared to (1 / 4 : ℂ) • 1 in dimension four, which is I_4/4.",
+      "dependencies": "The obligation uses matenMarginal and matenShiftProcess. The fixed upstream claim has the same inner site binder.",
+      "hypotheses": "The process is the explicit cyclic-shift process and the shared two-site lower limit applies.",
+      "nonvacuity": "Fin N has at least two elements under the shared hypothesis, and the formula asserts the identities at all of them.",
+      "quantifiers": "For each natural N at least two, the inner ∀ k covers every site in Fin N.",
+      "scope_and_credit": "The paper's Eq. (28) specifies maximally mixed GHZ marginals. TrureTuring proves the marginal identities for the cyclic process.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first size for this equality is N = 2, with value 1/16. N = 1 has the separate lower bound.",
+      "clause": "cyclic-fidelity-attainment",
+      "conclusion": "The real fidelity equals 1/4^N. The universal inequality with this equality establishes the attained minimum.",
+      "definitions": "The second argument is the tensor product of that process's exact site marginals, and the fidelity is squared.",
+      "dependencies": "The equality uses the same squared fidelity and approximation definitions as the universal lower bound.",
+      "hypotheses": "The shared size condition applies, and the preceding CPTP assertion establishes admissibility of the witness.",
+      "nonvacuity": "The explicit shift process supplies an actual admissible matrix that attains the value at every N in this clause.",
+      "quantifiers": "For each natural N at least two the equality refers to the same explicit shift process.",
+      "scope_and_credit": "The value comes from the paper's GHZ calculation in Eq. (29). The cyclic witness equality for every N at least two comes from TrureTuring.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7cd7a715ee652465ee4111c9e2aa372bb43a8870aef8bc80a1aa2ecd2c47d432",
+  "repository": "lean4human/L4H-20261209-200834-FB94-MATENWorstCaseProcessFidelity",
+  "reviewer_operation": "site-review-oP5Dnuq_EXaH5Gd8KDtjwFsKSLyeuWEbnsEbA4g8hxo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README and Target.lean agree on the unnormalized Pauli basis, ordered CPTP condition, exact marginal product, squared fidelity, cyclic shift and both size ranges. Section IV poses the numerical worst-case question and Eq. (29) supplies its value. The first Lean conjunct covers every admissible process for N at least one. The second covers all four witness assertions for every N at least two and thereby supplies the minimum. The fixed TrureTuring claim contains these same obligations and receives credit for the cyclic family, with the GHZ calculation credited to the paper.",
+  "source_digest": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3",
+  "target_id": "proposition"
+}
