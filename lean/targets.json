@@ -9,5 +9,37 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-200834-FB94-MATENWorstCaseProcessFidelity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For $N\\ge 1$ qubits, let $A_N=\\{0,1,2,3\\}^N$ and write $P_a=\\bigotimes_{k=0}^{N-1}\\sigma_{a_k}$ for $a\\in A_N$, where $(\\sigma_0,\\sigma_1,\\sigma_2,\\sigma_3)=(I,X,Y,Z)$ are the unnormalized Pauli matrices. Let $\\chi$ be the process matrix of a completely positive trace-preserving (CPTP) map in this basis. Write $\\chi_k$ for the partial trace of $\\chi$ over all process coordinates except $k$. Its entries are $(\\chi_k)_{ij}=\\sum_{y\\in A_N:\\,y_k=i}\\chi_{y,y[k\\leftarrow j]}$, where $y[k\\leftarrow j]$ replaces coordinate $k$ by $j$. The marginal approximation has process matrix $\\chi_{\\mathrm{MA}}=\\bigotimes_{k=0}^{N-1}\\chi_k$. Use the squared Uhlmann fidelity\n$$\nF(\\rho,\\sigma)=\\left(\\operatorname{Re}\\operatorname{tr}\\sqrt{\\sqrt{\\rho}\\,\\sigma\\sqrt{\\rho}}\\right)^2.\n$$\n\nDoes every such $\\chi$ satisfy $F(\\chi,\\chi_{\\mathrm{MA}})\\ge 4^{-N}$, with minimum $4^{-N}$ for every $N\\ge 2$?\n\nFor the proposed attaining family, let $U_N$ act on the computational basis by sending $|y\\rangle$ to $|y\\circ r_N\\rangle$, where $r_N(k)=(k+1)\\bmod N$. Define\n$$\n\\psi_N(a)=2^{-N}\\operatorname{tr}(P_aU_N),\\qquad \\chi_N=\\psi_N\\psi_N^\\dagger.\n$$\nFor every $N\\ge 2$, does $\\sum_{a\\in A_N}\\psi_N(a)P_a=U_N$ hold, with $\\chi_N$ a CPTP process matrix, every $\\chi_{N,k}=I_4/4$, and $F(\\chi_N,\\bigotimes_k\\chi_{N,k})=4^{-N}$?",
+          "title": "Sharp worst-case process fidelity of the marginal approximation to the effective noise (MATEN)",
+          "value": "The minimum quantifies the greatest loss of process fidelity when an effective noise channel is approximated by the product of its exact single-qubit process marginals."
+        },
+        "zh": {
+          "statement": "对 $N\\ge 1$ 个量子比特，记 $A_N=\\{0,1,2,3\\}^N$。对 $a\\in A_N$，令 $P_a=\\bigotimes_{k=0}^{N-1}\\sigma_{a_k}$，其中 $(\\sigma_0,\\sigma_1,\\sigma_2,\\sigma_3)=(I,X,Y,Z)$ 是未经归一化的泡利矩阵。设 $\\chi$ 为此基下一个完全正且保迹（CPTP）映射的过程矩阵。对 $\\chi$ 中除第 $k$ 个坐标外的所有过程坐标取偏迹，记所得矩阵为 $\\chi_k$。其矩阵元为 $(\\chi_k)_{ij}=\\sum_{y\\in A_N:\\,y_k=i}\\chi_{y,y[k\\leftarrow j]}$，其中 $y[k\\leftarrow j]$ 表示把 $y$ 的第 $k$ 个坐标换成 $j$。边缘近似的过程矩阵是 $\\chi_{\\mathrm{MA}}=\\bigotimes_{k=0}^{N-1}\\chi_k$。使用平方形式的乌尔曼保真度\n$$\nF(\\rho,\\sigma)=\\left(\\operatorname{Re}\\operatorname{tr}\\sqrt{\\sqrt{\\rho}\\,\\sigma\\sqrt{\\rho}}\\right)^2.\n$$\n\n是否每个这样的 $\\chi$ 都满足 $F(\\chi,\\chi_{\\mathrm{MA}})\\ge 4^{-N}$，且对每个 $N\\ge 2$，最小值都是 $4^{-N}$？\n\n考察以下候选取等族。设 $r_N(k)=(k+1)\\bmod N$，令循环移位算子 $U_N$ 在计算基上将 $|y\\rangle$ 映到 $|y\\circ r_N\\rangle$。定义\n$$\n\\psi_N(a)=2^{-N}\\operatorname{tr}(P_aU_N),\\qquad \\chi_N=\\psi_N\\psi_N^\\dagger.\n$$\n对每个 $N\\ge 2$，是否都有 $\\sum_{a\\in A_N}\\psi_N(a)P_a=U_N$，且 $\\chi_N$ 是 CPTP 过程矩阵、每个边缘矩阵 $\\chi_{N,k}=I_4/4$，并满足 $F(\\chi_N,\\bigotimes_k\\chi_{N,k})=4^{-N}$？",
+          "title": "有效噪声边缘近似（MATEN）的最坏情形过程保真度",
+          "value": "该最小值量化了用精确的单比特过程边缘矩阵的张量积近似有效噪声时，过程保真度最多会损失多少。"
+        }
+      },
+      "source": {
+        "authors": [
+          "James Sud",
+          "Jeffrey Marshall",
+          "Zhihui Wang",
+          "Eleanor Rieffel",
+          "Filip A. Wudarski"
+        ],
+        "locator": "Section IV, “Local vs Non-Local Channels,” pp. 5–6 (PDF pp. 5–6), from the conjecture immediately after Eq. (28) through the open-problem sentence and Eq. (29).",
+        "path": "README.md",
+        "prior_credit": "Sud, Marshall, Wang, Rieffel, and Wudarski posed the worst-case conjecture and calculated the value for a GHZ projector in Eq. (29). Its interpretation as a trace-preserving process requires a restriction on the number of qubits. The fixed TrureTuring result proves the universal squared fidelity lower bound and attains it with a CPTP cyclic-shift process for every N ≥ 2.",
+        "revision": "3a51ae1524d3b22cb125885a4fd3855995afb46d",
+        "sha256": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3"
+      },
+      "state": "preparing",
+      "target_digest": "139ad90f93d755c7b301783eb07962c20d9161f44c629bc9abaf92593fcd8351"
+    }
+  }
 }
