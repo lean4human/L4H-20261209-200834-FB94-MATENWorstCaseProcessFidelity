@@ -24,6 +24,30 @@
           "value": "该最小值量化了用精确的单比特过程边缘矩阵的张量积近似有效噪声时，过程保真度最多会损失多少。"
         }
       },
+      "review": {
+        "boundary_cases": "At N = 1 MATEN keeps the entire trace-one process matrix and fidelity is one. At N = 2 the first attaining shift is the swap. N = 0 lies outside both size ranges.",
+        "correspondence": {
+          "conclusion": "The first conjunct gives the real lower bound 1/4^N for every admissible χ. The second gives its Pauli expansion, CPTP, every marginal identity and exact fidelity for the explicit witness, establishing the minimum at N at least two.",
+          "correspondence": "The sums retain one four-dimensional process coordinate, the tensor product uses exact marginals, and the transpose maps y to y composed with the forward rotation. Both localized statements preserve the domains, definitions and conclusions.",
+          "definitions": "Eqs. (1)–(2), Definition 1 and Eqs. (21)–(22) give the process representation, CPTP conditions and MATEN. Eq. (29) confirms the squared convention. Frozen Target.lean lines 7–49 encode the definitions and cyclic family.",
+          "hypotheses": "Natural N is at least one for the bound and at least two for attainment. For arbitrary χ the assumptions are positive semidefiniteness and the TP sum with factors P_b P_a.",
+          "reviewer": "site-review-oP5Dnuq_EXaH5Gd8KDtjwFsKSLyeuWEbnsEbA4g8hxo",
+          "scope": "The paper supplies the open worst-case question and the GHZ projector calculation. The fixed archive qualifies the projector's trace preservation by N ≡ 2 modulo 4. The universal lower bound and cyclic-shift attainment for every N at least two are credited to TrureTuring.",
+          "source_statement": "Fixed README lines 5–16 and 24 state the definitions and both claims. The original conjecture is in arXiv:2112.04414v1, Section IV, pp. 5–6, immediately after Eq. (28) through the open-problem sentence and Eq. (29). The explicit cyclic family is from fixed TrureTuring claim lines 50–59."
+        },
+        "dependencies": "Frozen Target.lean imports Mathlib. The separate proof wrapper cites the TrureTuring theorem pinned at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5. The service and topic CI are responsible for Lean validation.",
+        "domains": "The process basis has 4^N words in Fin N → Fin 4, and the computational basis has 2^N words in Fin N → Fin 2. Process matrices are complex and squared fidelity is real.",
+        "evidence": {
+          "audit_sha256": "422e2dfd539d3e2ee6b99113626b103d8e8e346fb6239a13d296c85181e44979",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7cd7a715ee652465ee4111c9e2aa372bb43a8870aef8bc80a1aa2ecd2c47d432"
+        },
+        "nonvacuity": "The identity channel provides a CPTP process for every N in the bound. The explicit cyclic-shift process is CPTP for each N in the attainment conjunct and reaches the bound.",
+        "preparer": "site-publication-3a51ae1524d3b22cb125885a4fd3855995afb46d",
+        "reviewer": "site-review-oP5Dnuq_EXaH5Gd8KDtjwFsKSLyeuWEbnsEbA4g8hxo",
+        "source_sha256": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3",
+        "target_digest": "139ad90f93d755c7b301783eb07962c20d9161f44c629bc9abaf92593fcd8351"
+      },
       "source": {
         "authors": [
           "James Sud",
@@ -38,7 +62,7 @@
         "revision": "3a51ae1524d3b22cb125885a4fd3855995afb46d",
         "sha256": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "139ad90f93d755c7b301783eb07962c20d9161f44c629bc9abaf92593fcd8351"
     }
   }
