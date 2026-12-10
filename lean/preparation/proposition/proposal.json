@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For $N\\ge 1$ qubits, let $A_N=\\{0,1,2,3\\}^N$ and write $P_a=\\bigotimes_{k=0}^{N-1}\\sigma_{a_k}$ for $a\\in A_N$, where $(\\sigma_0,\\sigma_1,\\sigma_2,\\sigma_3)=(I,X,Y,Z)$ are the unnormalized Pauli matrices.",
+      "id": "pauli-basis",
+      "lean_fragment": "noncomputable def matenPauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=\n  let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n  let Z : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n  ![1, X, Complex.I • (X * Z), Z]\n\n/-- The tensor product of the Pauli matrices selected by a process index. -/\nnoncomputable def matenPauliString {N : ℕ} (a : Fin N → Fin 4) :\n    Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ k, matenPauli (a k) (x k) (y k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The process coordinates have dimension four. Complete positivity and trace preservation mean that $\\chi$ is positive semidefinite and $\\sum_{a,b\\in A_N}\\chi_{ab}P_bP_a=I_{2^N}$. The lower bound is for $N\\ge 1$. The cyclic-shift assertions are for $N\\ge 2$.",
+      "id": "cptp-definition",
+      "lean_fragment": "def matenIsProcessCPTP {N : ℕ} (χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) : Prop :=\n  χ.PosSemidef ∧\n    ∑ a, ∑ b, χ a b • (matenPauliString b * matenPauliString a) = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\chi_k$ for the partial trace of $\\chi$ over all process coordinates except $k$. Its entries are $(\\chi_k)_{ij}=\\sum_{y\\in A_N:\\,y_k=i}\\chi_{y,y[k\\leftarrow j]}$, where $y[k\\leftarrow j]$ replaces coordinate $k$ by $j$. The marginal approximation has process matrix $\\chi_{\\mathrm{MA}}=\\bigotimes_{k=0}^{N-1}\\chi_k$.",
+      "id": "marginal-product",
+      "lean_fragment": "noncomputable def matenMarginal {N : ℕ}\n    (χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) (k : Fin N) :\n    Matrix (Fin 4) (Fin 4) ℂ :=\n  fun i j => ∑ y, if y k = i then χ y (Function.update y k j) else 0\n\n/-- The tensor product of the single-coordinate process marginals. -/\nnoncomputable def matenApproximation {N : ℕ} (χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) :\n    Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ :=\n  fun a b => ∏ k, matenMarginal χ k (a k) (b k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the squared Uhlmann fidelity\n$$\nF(\\rho,\\sigma)=\\left(\\operatorname{Re}\\operatorname{tr}\\sqrt{\\sqrt{\\rho}\\,\\sigma\\sqrt{\\rho}}\\right)^2.\n$$",
+      "id": "squared-fidelity",
+      "lean_fragment": "noncomputable def matenSquaredFidelity {d : Type*} [Fintype d] [DecidableEq d]\n    (ρ σ : Matrix d d ℂ) : ℝ :=\n  (Matrix.trace (CFC.sqrt (CFC.sqrt ρ * σ * CFC.sqrt ρ))).re ^ 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every such $\\chi$ satisfy $F(\\chi,\\chi_{\\mathrm{MA}})\\ge 4^{-N}$, with minimum $4^{-N}$ for every $N\\ge 2$?",
+      "id": "universal-lower-bound",
+      "lean_fragment": "  (∀ N, 1 ≤ N → ∀ χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ,\n    matenIsProcessCPTP χ →\n      (1 / 4 ^ N : ℝ) ≤ matenSquaredFidelity χ (matenApproximation χ)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the proposed attaining family, let $U_N$ act on the computational basis by sending $|y\\rangle$ to $|y\\circ r_N\\rangle$, where $r_N(k)=(k+1)\\bmod N$. Define\n$$\n\\psi_N(a)=2^{-N}\\operatorname{tr}(P_aU_N),\\qquad \\chi_N=\\psi_N\\psi_N^\\dagger.\n$$",
+      "id": "cyclic-shift-definition",
+      "lean_fragment": "noncomputable def matenWireShift (N : ℕ) :\n    Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=\n  (Matrix.of fun (x y : Fin N → Fin 2) => if y = x ∘ finRotate N then (1 : ℂ) else 0)ᵀ\n\n/-- Coefficients of the cyclic shift in the unnormalized Pauli basis. -/\nnoncomputable def matenShiftCoeff (N : ℕ) (a : Fin N → Fin 4) : ℂ :=\n  (2 ^ N : ℂ)⁻¹ * Matrix.trace (matenPauliString a * matenWireShift N)\n\n/-- The rank-one process matrix of the cyclic-shift unitary. -/\nnoncomputable def matenShiftProcess (N : ℕ) : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ :=\n  Matrix.vecMulVec (matenShiftCoeff N) (star (matenShiftCoeff N))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $N\\ge 2$, does $\\sum_{a\\in A_N}\\psi_N(a)P_a=U_N$ hold",
+      "id": "cyclic-pauli-expansion",
+      "lean_fragment": "  (∀ N, 2 ≤ N →\n    (∑ a, matenShiftCoeff N a • matenPauliString a = matenWireShift N) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "with $\\chi_N$ a CPTP process matrix",
+      "id": "cyclic-process-cptp",
+      "lean_fragment": "    matenIsProcessCPTP (matenShiftProcess N) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "with $\\chi_N$ a CPTP process matrix, every $\\chi_{N,k}=I_4/4$",
+      "id": "cyclic-process-marginals",
+      "lean_fragment": "    (∀ k, matenMarginal (matenShiftProcess N) k = (1 / 4 : ℂ) • 1) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and $F(\\chi_N,\\bigotimes_k\\chi_{N,k})=4^{-N}$?",
+      "id": "cyclic-fidelity-attainment",
+      "lean_fragment": "    matenSquaredFidelity (matenShiftProcess N) (matenApproximation (matenShiftProcess N)) =\n      1 / 4 ^ N)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3a51ae1524d3b22cb125885a4fd3855995afb46d",
+  "reading": {
+    "en": {
+      "contribution": "The target states the universal lower bound and formalizes sharpness by specifying the cyclic shift, its Pauli expansion, CPTP process matrix, every single-site marginal and exact attaining fidelity.",
+      "credit": "James Sud, Jeffrey Marshall, Zhihui Wang, Eleanor Rieffel and Filip A. Wudarski posed the conjecture in arXiv:2112.04414v1 (2021), Section IV, pp. 5–6. Their Eq. (29) calculates the value for the GHZ projector. TrureTuring at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 proves the universal bound and supplies the cyclic-shift family.",
+      "motivation": "MATEN retains exact one-qubit process marginals and discards inter-site correlations. The minimum squared fidelity measures the greatest loss of fidelity that this approximation can cause over admissible channels.",
+      "statement": "For $N\\ge 1$ qubits, let $A_N=\\{0,1,2,3\\}^N$ and write $P_a=\\bigotimes_{k=0}^{N-1}\\sigma_{a_k}$ for $a\\in A_N$, where $(\\sigma_0,\\sigma_1,\\sigma_2,\\sigma_3)=(I,X,Y,Z)$ are the unnormalized Pauli matrices. Let $\\chi$ be the process matrix of a completely positive trace-preserving (CPTP) map in this basis. Write $\\chi_k$ for the partial trace of $\\chi$ over all process coordinates except $k$. Its entries are $(\\chi_k)_{ij}=\\sum_{y\\in A_N:\\,y_k=i}\\chi_{y,y[k\\leftarrow j]}$, where $y[k\\leftarrow j]$ replaces coordinate $k$ by $j$. The marginal approximation has process matrix $\\chi_{\\mathrm{MA}}=\\bigotimes_{k=0}^{N-1}\\chi_k$. Use the squared Uhlmann fidelity\n$$\nF(\\rho,\\sigma)=\\left(\\operatorname{Re}\\operatorname{tr}\\sqrt{\\sqrt{\\rho}\\,\\sigma\\sqrt{\\rho}}\\right)^2.\n$$\n\nDoes every such $\\chi$ satisfy $F(\\chi,\\chi_{\\mathrm{MA}})\\ge 4^{-N}$, with minimum $4^{-N}$ for every $N\\ge 2$?\n\nFor the proposed attaining family, let $U_N$ act on the computational basis by sending $|y\\rangle$ to $|y\\circ r_N\\rangle$, where $r_N(k)=(k+1)\\bmod N$. Define\n$$\n\\psi_N(a)=2^{-N}\\operatorname{tr}(P_aU_N),\\qquad \\chi_N=\\psi_N\\psi_N^\\dagger.\n$$\nFor every $N\\ge 2$, does $\\sum_{a\\in A_N}\\psi_N(a)P_a=U_N$ hold, with $\\chi_N$ a CPTP process matrix, every $\\chi_{N,k}=I_4/4$, and $F(\\chi_N,\\bigotimes_k\\chi_{N,k})=4^{-N}$?",
+      "title": "Sharp worst-case process fidelity of the marginal approximation to the effective noise (MATEN)"
+    },
+    "zh": {
+      "contribution": "冻结目标断言普遍下界，并用循环移位给出取等义务，逐项要求泡利展开、过程矩阵完全正且保迹、各单位置边缘矩阵全混合，以及平方保真度恰等于下界。",
+      "credit": "James Sud、Jeffrey Marshall、Zhihui Wang、Eleanor Rieffel 和 Filip A. Wudarski 在 2021 年预印本第 IV 节第 5–6 页提出猜想，并在式 (29) 计算 GHZ 投影的数值。固定提交 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 的 TrureTuring 声明证明普遍下界，并对每个至少两个量子比特的规模给出循环移位取等族。",
+      "motivation": "MATEN 保留精确的单比特过程边缘矩阵，舍弃不同位置的关联。平方过程保真度的最小值刻画了这种近似在有效噪声信道上可能造成的最大保真度损失。",
+      "statement": "对 $N\\ge 1$ 个量子比特，记 $A_N=\\{0,1,2,3\\}^N$。对 $a\\in A_N$，令 $P_a=\\bigotimes_{k=0}^{N-1}\\sigma_{a_k}$，其中 $(\\sigma_0,\\sigma_1,\\sigma_2,\\sigma_3)=(I,X,Y,Z)$ 是未经归一化的泡利矩阵。设 $\\chi$ 为此基下一个完全正且保迹（CPTP）映射的过程矩阵。对 $\\chi$ 中除第 $k$ 个坐标外的所有过程坐标取偏迹，记所得矩阵为 $\\chi_k$。其矩阵元为 $(\\chi_k)_{ij}=\\sum_{y\\in A_N:\\,y_k=i}\\chi_{y,y[k\\leftarrow j]}$，其中 $y[k\\leftarrow j]$ 表示把 $y$ 的第 $k$ 个坐标换成 $j$。边缘近似的过程矩阵是 $\\chi_{\\mathrm{MA}}=\\bigotimes_{k=0}^{N-1}\\chi_k$。使用平方形式的乌尔曼保真度\n$$\nF(\\rho,\\sigma)=\\left(\\operatorname{Re}\\operatorname{tr}\\sqrt{\\sqrt{\\rho}\\,\\sigma\\sqrt{\\rho}}\\right)^2.\n$$\n\n是否每个这样的 $\\chi$ 都满足 $F(\\chi,\\chi_{\\mathrm{MA}})\\ge 4^{-N}$，且对每个 $N\\ge 2$，最小值都是 $4^{-N}$？\n\n考察以下候选取等族。设 $r_N(k)=(k+1)\\bmod N$，令循环移位算子 $U_N$ 在计算基上将 $|y\\rangle$ 映到 $|y\\circ r_N\\rangle$。定义\n$$\n\\psi_N(a)=2^{-N}\\operatorname{tr}(P_aU_N),\\qquad \\chi_N=\\psi_N\\psi_N^\\dagger.\n$$\n对每个 $N\\ge 2$，是否都有 $\\sum_{a\\in A_N}\\psi_N(a)P_a=U_N$，且 $\\chi_N$ 是 CPTP 过程矩阵、每个边缘矩阵 $\\chi_{N,k}=I_4/4$，并满足 $F(\\chi_N,\\bigotimes_k\\chi_{N,k})=4^{-N}$？",
+      "title": "有效噪声边缘近似（MATEN）的最坏情形过程保真度"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-200834-FB94-MATENWorstCaseProcessFidelity",
+  "review_scope": {
+    "boundary_cases": "At N = 1 MATEN keeps the entire trace-one process matrix and fidelity is one. At N = 2 the first attaining shift is the swap. N = 0 lies outside both size ranges.",
+    "correspondence": {
+      "conclusion": "The first conjunct gives the real lower bound 1/4^N for every admissible χ. The second gives its Pauli expansion, CPTP, every marginal identity and exact fidelity for the explicit witness, establishing the minimum at N at least two.",
+      "correspondence": "The sums retain one four-dimensional process coordinate, the tensor product uses exact marginals, and the transpose maps y to y composed with the forward rotation. Both localized statements preserve the domains, definitions and conclusions.",
+      "definitions": "Eqs. (1)–(2), Definition 1 and Eqs. (21)–(22) give the process representation, CPTP conditions and MATEN. Eq. (29) confirms the squared convention. Frozen Target.lean lines 7–49 encode the definitions and cyclic family.",
+      "hypotheses": "Natural N is at least one for the bound and at least two for attainment. For arbitrary χ the assumptions are positive semidefiniteness and the TP sum with factors P_b P_a.",
+      "reviewer": "site-review-oP5Dnuq_EXaH5Gd8KDtjwFsKSLyeuWEbnsEbA4g8hxo",
+      "scope": "The paper supplies the open worst-case question and the GHZ projector calculation. The fixed archive qualifies the projector's trace preservation by N ≡ 2 modulo 4. The universal lower bound and cyclic-shift attainment for every N at least two are credited to TrureTuring.",
+      "source_statement": "Fixed README lines 5–16 and 24 state the definitions and both claims. The original conjecture is in arXiv:2112.04414v1, Section IV, pp. 5–6, immediately after Eq. (28) through the open-problem sentence and Eq. (29). The explicit cyclic family is from fixed TrureTuring claim lines 50–59."
+    },
+    "dependencies": "Frozen Target.lean imports Mathlib. The separate proof wrapper cites the TrureTuring theorem pinned at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5. The service and topic CI are responsible for Lean validation.",
+    "domains": "The process basis has 4^N words in Fin N → Fin 4, and the computational basis has 2^N words in Fin N → Fin 2. Process matrices are complex and squared fidelity is real.",
+    "nonvacuity": "The identity channel provides a CPTP process for every N in the bound. The explicit cyclic-shift process is CPTP for each N in the attainment conjunct and reaches the bound.",
+    "preparer": "site-publication-3a51ae1524d3b22cb125885a4fd3855995afb46d",
+    "reviewer": "site-review-oP5Dnuq_EXaH5Gd8KDtjwFsKSLyeuWEbnsEbA4g8hxo",
+    "source_sha256": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3",
+    "target_digest": "139ad90f93d755c7b301783eb07962c20d9161f44c629bc9abaf92593fcd8351"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "James Sud",
+      "Jeffrey Marshall",
+      "Zhihui Wang",
+      "Eleanor Rieffel",
+      "Filip A. Wudarski"
+    ],
+    "locator": "Section IV, “Local vs Non-Local Channels,” pp. 5–6 (PDF pp. 5–6), from the conjecture immediately after Eq. (28) through the open-problem sentence and Eq. (29).",
+    "path": "README.md",
+    "prior_credit": "Sud, Marshall, Wang, Rieffel, and Wudarski posed the worst-case conjecture and calculated the value for a GHZ projector in Eq. (29). Its interpretation as a trace-preserving process requires a restriction on the number of qubits. The fixed TrureTuring result proves the universal squared fidelity lower bound and attains it with a CPTP cyclic-shift process for every N ≥ 2.",
+    "revision": "3a51ae1524d3b22cb125885a4fd3855995afb46d",
+    "sha256": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3"
+  },
+  "source_digest": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3",
+  "sources": {
+    "README.md": {
+      "sha256": "ec8c97b22f9fd6b34769e2c2418c9f9316802388cc13f5b31d282439dc2804b3"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexOrder Matrix MatrixOrder\nopen Matrix\n\n/-- The unnormalized Pauli matrices in the order I, X, Y, Z. -/\nnoncomputable def matenPauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=\n  let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n  let Z : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n  ![1, X, Complex.I • (X * Z), Z]\n\n/-- The tensor product of the Pauli matrices selected by a process index. -/\nnoncomputable def matenPauliString {N : ℕ} (a : Fin N → Fin 4) :\n    Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ k, matenPauli (a k) (x k) (y k)\n\n/-- Complete positivity and trace preservation in the Pauli process representation. -/\ndef matenIsProcessCPTP {N : ℕ} (χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) : Prop :=\n  χ.PosSemidef ∧\n    ∑ a, ∑ b, χ a b • (matenPauliString b * matenPauliString a) = 1\n\n/-- Partial trace over all process coordinates except k. -/\nnoncomputable def matenMarginal {N : ℕ}\n    (χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) (k : Fin N) :\n    Matrix (Fin 4) (Fin 4) ℂ :=\n  fun i j => ∑ y, if y k = i then χ y (Function.update y k j) else 0\n\n/-- The tensor product of the single-coordinate process marginals. -/\nnoncomputable def matenApproximation {N : ℕ} (χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ) :\n    Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ :=\n  fun a b => ∏ k, matenMarginal χ k (a k) (b k)\n\n/-- Squared Uhlmann fidelity, with the positive matrix square root. -/\nnoncomputable def matenSquaredFidelity {d : Type*} [Fintype d] [DecidableEq d]\n    (ρ σ : Matrix d d ℂ) : ℝ :=\n  (Matrix.trace (CFC.sqrt (CFC.sqrt ρ * σ * CFC.sqrt ρ))).re ^ 2\n\n/-- The cyclic shift sends a basis word y to y composed with finRotate N. -/\nnoncomputable def matenWireShift (N : ℕ) :\n    Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=\n  (Matrix.of fun (x y : Fin N → Fin 2) => if y = x ∘ finRotate N then (1 : ℂ) else 0)ᵀ\n\n/-- Coefficients of the cyclic shift in the unnormalized Pauli basis. -/\nnoncomputable def matenShiftCoeff (N : ℕ) (a : Fin N → Fin 4) : ℂ :=\n  (2 ^ N : ℂ)⁻¹ * Matrix.trace (matenPauliString a * matenWireShift N)\n\n/-- The rank-one process matrix of the cyclic-shift unitary. -/\nnoncomputable def matenShiftProcess (N : ℕ) : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ :=\n  Matrix.vecMulVec (matenShiftCoeff N) (star (matenShiftCoeff N))\n\n/-- A universal lower bound and its explicit attainment by cyclic shifts. -/\ndef wishpool_target_prop : Prop :=\n  (∀ N, 1 ≤ N → ∀ χ : Matrix (Fin N → Fin 4) (Fin N → Fin 4) ℂ,\n    matenIsProcessCPTP χ →\n      (1 / 4 ^ N : ℝ) ≤ matenSquaredFidelity χ (matenApproximation χ)) ∧\n  (∀ N, 2 ≤ N →\n    (∑ a, matenShiftCoeff N a • matenPauliString a = matenWireShift N) ∧\n    matenIsProcessCPTP (matenShiftProcess N) ∧\n    (∀ k, matenMarginal (matenShiftProcess N) k = (1 / 4 : ℂ) • 1) ∧\n    matenSquaredFidelity (matenShiftProcess N) (matenApproximation (matenShiftProcess N)) =\n      1 / 4 ^ N)\n",
+    "state": "preparing",
+    "target_digest": "139ad90f93d755c7b301783eb07962c20d9161f44c629bc9abaf92593fcd8351"
+  },
+  "target_id": "proposition"
+}
